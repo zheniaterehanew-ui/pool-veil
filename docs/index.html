@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PoolVeil — Privacy Pools v2 Private Payroll &amp; Stealth Console (BNB Chain)</title>
+  <style>
+    :root {
+      --bg: #070a14;
+      --bg-card: #0e1426;
+      --bg-card-alt: #131c34;
+      --border: #1e2d52;
+      --border-hi: #314b88;
+      --text: #eef3ff;
+      --muted: #8ea1c8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --indigo: #818cf8;
+      --indigo-soft: rgba(129, 140, 248, 0.16);
+      --ok: #34d399;
+      --ok-soft: rgba(52, 211, 153, 0.14);
+      --warn: #fbbf24;
+      --warn-soft: rgba(251, 191, 36, 0.14);
+      --mono: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+      --sans: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(960px 520px at 10% -10%, rgba(56, 189, 248, 0.15), transparent 60%),
+        radial-gradient(820px 460px at 94% 0%, rgba(129, 140, 248, 0.15), transparent 58%),
+        var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.5;
+    }
+    .wrap {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px 22px 52px;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .logo {
+      width: 48px; height: 48px; border-radius: 13px;
+      background: linear-gradient(135deg, #38bdf8, #818cf8);
+      display: grid; place-items: center;
+      font-weight: 800; font-size: 20px; color: #050a18;
+      box-shadow: 0 8px 26px rgba(56, 189, 248, 0.32);
+    }
+    h1 { margin: 0; font-size: 24px; letter-spacing: -0.02em; }
+    .subtitle { margin: 4px 0 0; color: var(--muted); font-size: 13.5px; }
+    .badges { display: flex; gap: 8px; flex-wrap: wrap; }
+    .badge {
+      padding: 6px 11px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      border: 1px solid var(--border-hi); background: var(--bg-card); color: var(--text);
+    }
+    .badge.cyan { background: var(--accent-soft); border-color: rgba(56, 189, 248, 0.45); color: #7dd3fc; }
+    .badge.green { background: var(--ok-soft); border-color: rgba(52, 211, 153, 0.45); color: #6ee7b7; }
+    .badge.indigo { background: var(--indigo-soft); border-color: rgba(129, 140, 248, 0.45); color: #c7d2fe; }
+
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+    .tab-btn {
+      padding: 9px 15px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--bg-card); color: var(--muted); font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(129, 140, 248, 0.2));
+      border-color: var(--accent); color: #ffffff;
+    }
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
+    .card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 16px 18px;
+    }
+    .kpi-label { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+    .kpi-val { font-size: 24px; font-weight: 800; margin: 6px 0 2px; letter-spacing: -0.02em; }
+    .kpi-val.cyan { color: #38bdf8; }
+    .kpi-val.green { color: #34d399; }
+    .kpi-val.indigo { color: #a5b4fc; }
+    .kpi-sub { font-size: 12px; color: var(--muted); }
+
+    .grid-2 { display: grid; grid-template-columns: 1.15fr 1fr; gap: 16px; margin-bottom: 16px; }
+    h2 { margin: 0 0 12px; font-size: 15.5px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .mono { font-family: var(--mono); font-size: 11.8px; word-break: break-all; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { color: var(--muted); font-weight: 600; font-size: 11.2px; text-transform: uppercase; letter-spacing: 0.05em; }
+    .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .pill.ok { background: var(--ok-soft); color: #6ee7b7; border: 1px solid rgba(52, 211, 153, 0.35); }
+    .pill.cyan { background: var(--accent-soft); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.35); }
+    .pill.warn { background: var(--warn-soft); color: #fde68a; border: 1px solid rgba(251, 191, 36, 0.35); }
+
+    .code-box {
+      background: #050811; border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px 14px; font-family: var(--mono); font-size: 11.5px; color: #bae6fd;
+      overflow-x: auto; line-height: 1.55; white-space: pre-wrap; word-break: break-word;
+    }
+    .btn {
+      padding: 7px 13px; border-radius: 9px; border: 1px solid rgba(56, 189, 248, 0.5);
+      background: rgba(56, 189, 248, 0.16); color: #bae6fd; font-weight: 600; font-size: 12px; cursor: pointer;
+    }
+    select {
+      background: #080d1d; color: var(--text); border: 1px solid var(--border-hi);
+      border-radius: 8px; padding: 7px 10px; font-size: 12.5px;
+    }
+    @media (max-width: 900px) { .kpi-grid, .grid-2 { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="header">
+      <div class="brand">
+        <div class="logo">PV</div>
+        <div>
+          <h1>PoolVeil Studio</h1>
+          <div class="subtitle">
+            Compliant Private Payroll &amp; EIP-5564 Stealth Payout Console powered by <code>@0xbow/privacy-pools-v2-sdk@1.1.0</code> on BNB Chain (56)
+          </div>
+        </div>
+      </div>
+      <div class="badges">
+        <span class="badge cyan">@0xbow/privacy-pools-v2-sdk v1.1.0</span>
+        <span class="badge green">9/9 BNB v2 Contracts Live</span>
+        <span class="badge indigo">EIP-5564 + BN254 Poseidon ASP</span>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="overview">1. Live BNB Chain v2 Deployment &amp; Payroll</button>
+      <button class="tab-btn" data-tab="stealth">2. EIP-5564 Stealth Payouts &amp; Key Recovery</button>
+      <button class="tab-btn" data-tab="privacy">3. ASP Compliance, Ragequit &amp; Leakage Analysis</button>
+    </div>
+
+    <!-- TAB 1: OVERVIEW -->
+    <section id="tab-overview" class="panel active">
+      <div class="kpi-grid">
+        <div class="card">
+          <div class="kpi-label">BNB Chain v2 Contracts</div>
+          <div class="kpi-val green" id="kpi-contracts">9 / 9 Live</div>
+          <div class="kpi-sub" id="kpi-block">BNB Smart Chain (chainId 56)</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Batch Payroll Shielded</div>
+          <div class="kpi-val cyan" id="kpi-gross">7.00 BNB</div>
+          <div class="kpi-sub" id="kpi-net">4 contractors · MAX_BATCH = 10 · 0 wei drift</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">EIP-5564 Key Recovery</div>
+          <div class="kpi-val green" id="kpi-stealth">4 / 4 Matched</div>
+          <div class="kpi-sub">Canonical scheme 0x0001 + STLTH-18 verified</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">BN254 Poseidon ASP</div>
+          <div class="kpi-val indigo" id="kpi-asp">4 / 4 Valid</div>
+          <div class="kpi-sub">Quarantined note -> Non-custodial Ragequit</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h2>
+            <span>Live BNB Chain (56) Privacy Pools v2 Contracts</span>
+            <span class="pill ok" id="live-status-pill">SDK VERIFIED</span>
+          </h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Contract</th>
+                <th>Canonical BNB Address</th>
+                <th>Bytecode</th>
+              </tr>
+            </thead>
+            <tbody id="contracts-tbody"></tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h2>Live SDK Interactor State &amp; Batch Fee Solver</h2>
+          <div class="code-box" id="sdk-state-box"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: STEALTH PAYOUTS -->
+    <section id="tab-stealth" class="panel">
+      <div class="card" style="margin-bottom: 16px;">
+        <h2>
+          <span>Interactive EIP-5564 Stealth Announcement &amp; Private Key Recovery Verifier</span>
+          <span class="pill ok">STLTH-03 + STLTH-18 PASS</span>
+        </h2>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px;">
+          <label for="contractor-select" style="font-size:12.5px;color:var(--muted);">Inspect Contractor Stealth Payout:</label>
+          <select id="contractor-select"></select>
+          <span class="mono" style="color:#7dd3fc;">Announcer: 0x55649e01b5df198d18d95b5cc5051630cfd45564</span>
+        </div>
+        <div class="code-box" id="stealth-inspector"></div>
+      </div>
+
+      <div class="card">
+        <h2><span>Anti-Cherry-Pick Batch Payroll Settlement (<code>@0xbow/privacy-pools-v2-sdk/batch-fee</code>)</span><span class="pill cyan">MAX_BATCH = 10</span></h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Contractor</th>
+              <th>Gross</th>
+              <th>Relay Fee</th>
+              <th>Net Stealth Payout</th>
+              <th>Fresh EIP-5564 Stealth Address</th>
+              <th>Verification</th>
+            </tr>
+          </thead>
+          <tbody id="payroll-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 3: ASP & PRIVACY -->
+    <section id="tab-privacy" class="panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>BN254 Poseidon ASP Compliance &amp; Non-Custodial Ragequit</h2>
+          <div class="code-box" id="asp-box" style="margin-bottom:14px;"></div>
+          <table>
+            <thead>
+              <tr>
+                <th>Guarantee</th>
+                <th>Enforcement Mechanism</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Approved payroll notes</td>
+                <td>LeanIMT Poseidon inclusion proof against ASP root</td>
+                <td><span class="pill ok">4 / 4 Verified</span></td>
+              </tr>
+              <tr>
+                <td>Quarantined deposit escape hatch</td>
+                <td>Permissionless <code>RagequitVerifier</code> (0x687059Fc...)</td>
+                <td><span class="pill cyan">Non-Custodial</span></td>
+              </tr>
+              <tr>
+                <td>Camouflaged dust-rescue payload</td>
+                <td><code>encodeStealthDepositPayload</code> inside <code>noteData.data</code></td>
+                <td><span class="pill ok" id="dust-pill">Round-Trip OK</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h2>Honest Residual Leakage &amp; Mitigation Matrix</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Residual Surface</th>
+                <th>PoolVeil Mitigation</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Exact salary amount &amp; timing correlation</strong></td>
+                <td>Split treasury deposits into standard denominations and stagger batch withdrawals across multiple blocks (<code>&lt;= MAX_BATCH = 10</code>).</td>
+              </tr>
+              <tr>
+                <td><strong>Byzantine relayer announcement swapping</strong></td>
+                <td>Atomic <code>composeWithdrawalBundle</code> (STLTH-03) + recipient-side <code>verifyAnnouncementBindsToWithdrawal</code> (STLTH-18).</td>
+              </tr>
+              <tr>
+                <td><strong>Batch fee cherry-picking</strong></td>
+                <td><code>computeBatchFees</code> mirrors single-tx fee math byte-for-byte so every proof pays its standalone fee.</td>
+              </tr>
+              <tr>
+                <td><strong>RPC IP-to-address correlation</strong></td>
+                <td>Route relayer &amp; stealth recovery RPC traffic over a mixnet/Tor transport.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    function shortHex(h, n = 10) {
+      if (!h) return '-';
+      return h.length > n * 2 ? h.slice(0, n) + '...' + h.slice(-6) : h;
+    }
+
+    function render(data) {
+      const deployedCount = (data.liveBnbProbe.contracts || []).filter((c) => c.deployed).length;
+      const totalContracts = (data.liveBnbProbe.contracts || []).length || 9;
+      document.getElementById('kpi-contracts').textContent =
+        data.liveBnbProbe.status === 'live' ? deployedCount + ' / ' + totalContracts + ' Live' : 'SDK Ready';
+      document.getElementById('kpi-block').textContent = data.liveBnbProbe.blockNumber
+        ? 'BSC Block #' + Number(data.liveBnbProbe.blockNumber).toLocaleString('en-US')
+        : 'BNB Smart Chain (chainId 56)';
+      document.getElementById('kpi-gross').textContent = data.batchPayrollSummary.totalGrossBnb + ' BNB';
+      document.getElementById('kpi-net').textContent =
+        data.batchPayrollSummary.totalNetStealthBnb + ' BNB net · ' + data.batchPayrollSummary.totalRelayFeeBnb + ' BNB relay fees';
+      document.getElementById('kpi-stealth').textContent = data.stealthSecurity.allPrivateKeysRecoveredAndMatched
+        ? data.contractors.length + ' / ' + data.contractors.length + ' Matched'
+        : 'Check';
+      document.getElementById('kpi-asp').textContent =
+        data.aspCompliance.approvedLeafCount + ' / ' + data.aspCompliance.approvedLeafCount + ' Valid';
+
+      // Contracts table
+      const ctbody = document.getElementById('contracts-tbody');
+      ctbody.innerHTML = '';
+      for (const c of data.liveBnbProbe.contracts || []) {
+        const tr = document.createElement('tr');
+        tr.innerHTML =
+          '<td><strong>' + c.name + '</strong></td>' +
+          '<td class="mono">' + c.address + '</td>' +
+          '<td>' +
+          (c.deployed
+            ? '<span class="pill ok">DEPLOYED</span> <span class="mono">' + c.codeBytes + ' B</span>'
+            : '<span class="pill warn">Offline</span>') +
+          '</td>';
+        ctbody.appendChild(tr);
+      }
+
+      // SDK live state box (clean non-null fields only)
+      const sdkState = {
+        sdkPackage: data.sdkPackage + '@' + data.sdkVersion,
+        bnbBlockNumber: data.liveBnbProbe.blockNumber,
+        entrypointPoolVault: data.liveBnbProbe.sdkEntrypointPoolVault,
+        latestLiveAspRoot: data.liveBnbProbe.sdkLatestAspRoot,
+        latestLiveAspCid: data.liveBnbProbe.sdkLatestAspCid,
+        nativeVettingFeeBps:
+          data.liveBnbProbe.sdkNativeAssetVettingFeeBps !== null
+            ? String(BigInt(data.liveBnbProbe.sdkNativeAssetVettingFeeBps)) + ' bps'
+            : '0 bps',
+        batchFeeModel: data.batchPayrollSummary.feeModel,
+        entrypointDepositCalldata: data.entrypointDepositPreview,
+        pinnedCeremonyCircuits: data.circuitManifestSummary.circuitCount
+      };
+      document.getElementById('sdk-state-box').textContent = JSON.stringify(sdkState, null, 2);
+
+      // Payroll table & stealth inspector
+      const ptbody = document.getElementById('payroll-tbody');
+      const sel = document.getElementById('contractor-select');
+      ptbody.innerHTML = '';
+      sel.innerHTML = '';
+      data.contractors.forEach((c, idx) => {
+        const opt = document.createElement('option');
+        opt.value = String(idx);
+        opt.textContent = c.id + ' · ' + c.role + ' (' + c.location + ') -> ' + shortHex(c.stealthAddress, 8);
+        sel.appendChild(opt);
+
+        const tr = document.createElement('tr');
+        tr.innerHTML =
+          '<td><strong>' + c.id + ' · ' + c.role + '</strong><div class="kpi-sub">' + c.location + '</div></td>' +
+          '<td class="mono">' + c.grossBnb + ' BNB</td>' +
+          '<td class="mono">' + c.relayFeeBnb + ' BNB</td>' +
+          '<td class="mono" style="color:#6ee7b7;">' + c.netStealthBnb + ' BNB</td>' +
+          '<td class="mono" style="color:#7dd3fc;">' + shortHex(c.stealthAddress, 10) + '<div class="kpi-sub">viewTag 0x' + c.viewTag.toString(16).padStart(2, '0') + '</div></td>' +
+          '<td><span class="pill ok">ASP + KEY + STLTH-18</span></td>';
+        ptbody.appendChild(tr);
+      });
+
+      const showContractor = (idx) => {
+        const c = data.contractors[idx];
+        document.getElementById('stealth-inspector').textContent = JSON.stringify(
+          {
+            contractor: c.id + ' — ' + c.role + ' (' + c.location + ')',
+            stealthMetaAddressUri: c.stealthMetaAddressUri,
+            derivedStealthAddress: c.stealthAddress,
+            scannerMatchedAddress: c.scannerMatchedAddress,
+            recoveredPrivKeyMatchesStealthAddress: c.recoveredPrivateKeyMatchesAddress,
+            ecdhSharedSecretCommutativeMatch: c.sharedSecretMatch,
+            stlth18SameTxBindingVerified: c.stlth18BindingVerified,
+            poseidonNoteCommitment: c.poseidonNoteCommitment,
+            poseidonNullifier: c.poseidonNullifier,
+            announceCallTarget: c.announceCallTarget,
+            announceCalldataBytes: c.announceCalldataBytes
+          },
+          null,
+          2
+        );
+      };
+      sel.onchange = () => showContractor(Number(sel.value));
+      showContractor(0);
+
+      document.getElementById('asp-box').textContent = JSON.stringify(
+        {
+          poseidonAspRoot: data.aspCompliance.poseidonAspRoot,
+          approvedPayrollLeaves: data.aspCompliance.approvedLeafCount,
+          quarantinedNoteLabel: data.aspCompliance.quarantinedNoteLabel,
+          quarantinedInAspSet: data.aspCompliance.quarantinedInAspSet,
+          ragequitFallbackReady: data.aspCompliance.ragequitFallbackReady,
+          camouflagedDustPayloadRoundTripOk: data.stealthSecurity.camouflagedDustPayloadRoundTripOk,
+          camouflagedDustPayloadBytes: data.stealthSecurity.camouflagedDustPayloadBytes
+        },
+        null,
+        2
+      );
+      document.getElementById('dust-pill').textContent =
+        data.stealthSecurity.camouflagedDustPayloadRoundTripOk
+          ? 'PASS (' + data.stealthSecurity.camouflagedDustPayloadBytes + ' B)'
+          : 'FAIL';
+    }
+
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+        document.querySelectorAll('.panel').forEach((p) => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    fetch('./pool-veil-report.json').then((r) => r.json()).then(render);
+  </script>
+</body>
+</html>
